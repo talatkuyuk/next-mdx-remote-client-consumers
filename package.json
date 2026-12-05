@@ -1,0 +1,26 @@
+{
+  "name": "next-mdx-remote-client-consumers",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "scripts": {
+    "setup": "node scripts/manage.mjs setup",
+    "update-nmrc": "node scripts/manage.mjs update",
+    "versions": "node scripts/manage.mjs versions",
+    "typecheck:all": "node scripts/manage.mjs typecheck",
+    "build:all": "node scripts/manage.mjs build",
+    "test:all": "node scripts/manage.mjs test",
+    "validate": "node scripts/manage.mjs validate",
+    "list": "node scripts/manage.mjs list",
+    "browser:install": "playwright install chromium",
+    "test:node-min": "node scripts/manage.mjs node-min",
+    "fixtures:sync": "node scripts/sync-fixtures.mjs",
+    "fixtures:check": "node scripts/sync-fixtures.mjs --check"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

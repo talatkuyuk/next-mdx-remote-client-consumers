@@ -1,0 +1,34 @@
+{
+  "name": "vite-rsc-react19",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "scripts": {
+    "typecheck": "npm run typecheck:package && tsc --noEmit",
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "start": "vite preview --host 127.0.0.1 --strictPort",
+    "typecheck:package": "tsc --noEmit -p tsconfig.package.json"
+  },
+  "dependencies": {
+    "next-mdx-remote-client": "3.0.0-beta.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remark-gfm": "4.0.1",
+    "rehype-slug": "6.0.0",
+    "recma-mdx-escape-missing-components": "1.2.7",
+    "react-server-dom-webpack": "19.3.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "22.15.30",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "vite": "8.3.8",
+    "@vitejs/plugin-react": "6.3.0",
+    "@vitejs/plugin-rsc": "0.5.39"
+  }
+}

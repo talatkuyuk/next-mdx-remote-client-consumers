@@ -1,0 +1,31 @@
+{
+  "name": "next16-app-router",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "scripts": {
+    "typecheck": "npm run typecheck:package && tsc --noEmit",
+    "dev": "next dev -H 127.0.0.1",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1",
+    "typecheck:package": "tsc --noEmit -p tsconfig.package.json"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "next-mdx-remote-client": "3.0.0-beta.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recma-mdx-escape-missing-components": "1.2.7",
+    "rehype-slug": "6.0.0",
+    "remark-gfm": "4.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "6.0.3"
+  }
+}

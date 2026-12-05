@@ -1,0 +1,115 @@
+[
+  {
+    "name": "node-react18",
+    "kind": "node",
+    "react": 18,
+    "reactVersion": "18.3.1"
+  },
+  {
+    "name": "node-react19",
+    "kind": "node",
+    "react": 19,
+    "reactVersion": "19.3.1"
+  },
+  {
+    "name": "vite-react18",
+    "kind": "vite",
+    "react": 18,
+    "routes": [
+      "/"
+    ],
+    "reactVersion": "18.3.1"
+  },
+  {
+    "name": "vite-react19",
+    "kind": "vite",
+    "react": 19,
+    "routes": [
+      "/"
+    ],
+    "reactVersion": "19.3.1"
+  },
+  {
+    "name": "vite-rsc-react19",
+    "kind": "rsc",
+    "react": 19,
+    "routes": [
+      "/"
+    ],
+    "reactVersion": "19.3.1"
+  },
+  {
+    "name": "next14-app-router",
+    "kind": "app",
+    "react": 18,
+    "next": 14,
+    "routes": [
+      "/"
+    ],
+    "reactVersion": "18.3.1"
+  },
+  {
+    "name": "next14-pages-router",
+    "kind": "pages",
+    "react": 18,
+    "next": 14,
+    "routes": [
+      "/",
+      "/ssr"
+    ],
+    "reactVersion": "18.3.1"
+  },
+  {
+    "name": "next15-app-router",
+    "kind": "app",
+    "react": 19,
+    "next": 15,
+    "routes": [
+      "/"
+    ],
+    "reactVersion": "19.3.1"
+  },
+  {
+    "name": "next15-pages-router-react18",
+    "kind": "pages",
+    "react": 18,
+    "next": 15,
+    "routes": [
+      "/",
+      "/ssr"
+    ],
+    "reactVersion": "18.3.1"
+  },
+  {
+    "name": "next15-pages-router-react19",
+    "kind": "pages",
+    "react": 19,
+    "next": 15,
+    "routes": [
+      "/",
+      "/ssr"
+    ],
+    "reactVersion": "19.3.1"
+  },
+  {
+    "name": "next16-app-router",
+    "kind": "app",
+    "react": 19,
+    "next": 16,
+    "routes": [
+      "/"
+    ],
+    "reactVersion": "19.3.1"
+  },
+  {
+    "name": "next16-pages-router",
+    "kind": "pages",
+    "react": 19,
+    "next": 16,
+    "routes": [
+      "/",
+      "/ssr"
+    ],
+    "reactVersion": "19.3.1"
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "name": "vite-react19",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "scripts": {
+    "typecheck": "npm run typecheck:package && npm run prepare:fixtures && tsc --noEmit",
+    "prepare:fixtures": "tsx src/generate.ts",
+    "dev": "npm run prepare:fixtures && vite --host 127.0.0.1",
+    "build": "npm run prepare:fixtures && vite build",
+    "start": "vite preview --host 127.0.0.1 --strictPort",
+    "typecheck:package": "tsc --noEmit -p tsconfig.package.json"
+  },
+  "dependencies": {
+    "next-mdx-remote-client": "3.0.0-beta.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remark-gfm": "4.0.1",
+    "rehype-slug": "6.0.0",
+    "recma-mdx-escape-missing-components": "1.2.7"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "22.15.30",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "vite": "7.3.8",
+    "@vitejs/plugin-react-swc": "4.3.3",
+    "tsx": "4.20.6"
+  }
+}
