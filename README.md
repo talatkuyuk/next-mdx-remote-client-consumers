@@ -1,20 +1,29 @@
 # next-mdx-remote-client-consumers
 
-Consumer integration and regression tests for **next-mdx-remote-client 3.0.0-beta.0**. The intention is to validate the published npm package, not its source tree or a symlink, and reuse the same fixture assertions for later releases.
+Independent integration and regression tests for [next-mdx-remote-client](https://github.com/ipikuka/next-mdx-remote-client) (NMRC).
+
+The suite contains 12 standalone consumer applications covering React 18 and React 19, Node.js, Vite, Vite RSC, and Next.js 14–16. It tests the published npm package rather than the library source tree or a linked local build. The same fixtures and assertions can be used to validate different NMRC releases.
+
+All consumers currently pin NMRC `3.0.0`. The repository is public, but its npm manifests use `private: true` to prevent accidental publication.
 
 ## Quick start (macOS / Linux)
 
 Use a current Node.js 24 LTS patch (or a current supported 22/26 release) for the complete framework matrix. The NMRC production-only Node runtime is checked separately; exact minimum-version checks are optional and must be explicitly run to claim verification.
 
 ```sh
-npm install
+git clone https://github.com/talatkuyuk/next-mdx-remote-client-consumers.git
+cd next-mdx-remote-client-consumers
+npm ci
 npm run setup
 npm run browser:install
+npm run fixtures:check
 npm run versions
 npm run validate
 ```
 
-`npm install` at the root installs only the browser test runner. `setup` installs each of the 12 consumers in its own directory. On first run it generates real npm lockfiles; subsequently it uses `npm ci`. Keep the generated lockfiles in version control. No npm workspaces, links, aliases to NMRC sources, `--force`, or `--legacy-peer-deps` are used. Framework and React versions are exact direct dependency versions. The initial transitive dependency resolutions will be fixed when you retain those lockfiles.
+On Linux, if Chromium's system dependencies are missing, use `npx playwright install --with-deps chromium` instead of `npm run browser:install`.
+
+`npm ci` at the root installs only the browser test runner. `setup` installs each of the 12 consumers independently with `npm ci` when a lockfile exists, or `npm install` otherwise. Keep the root lockfile and all 12 consumer lockfiles under version control for reproducibility. No npm workspaces, links, aliases to NMRC sources, `--force`, or `--legacy-peer-deps` are used. React, framework and NMRC direct dependency versions are pinned exactly.
 
 Only localhost is used by the browser harness. These are test applications, not deployable example sites. **Do not expose Next.js 14 to the public internet:** it is an unsupported historical release line and can have unpatched vulnerabilities. All MDX fixtures are trusted, local strings; do not accept untrusted MDX input.
 
@@ -53,19 +62,19 @@ Vite RSC has separate server, SSR and browser entries built with the official pl
 | MDXRemote direct | yes | no | yes | no |
 | MDXRemote async JSX | React 19 | no | React 19 declarations | no |
 
-`hydrateAsync` and `MDXClientAsync` are **intentionally not exercised**. This consumer suite does not modify NMRC's source unit tests or Vitest setup. The baseline results below record the locally verified scenarios.
+`hydrateAsync` and `MDXClientAsync` are **intentionally not exercised**. This consumer suite does not modify NMRC's source unit tests or Vitest setup. This is an integration suite rather than an exhaustive test of every NMRC option.
 
 The tests cover Markdown, frontmatter and scope, nested components, wrapper, GFM table, rehype heading IDs, recma missing-component escape, MDX exports, server-side ESM import, compile errors and evaluation errors, MDXProvider and client context, useId label/input association, counter state, lazy hydration, and server/client component integration. Browser tests run against a production build, first check SSR with JS disabled (except pure CSR), then check content and interactivity with JS enabled. Console errors and page errors fail the browser check. No error suppression is applied. Every consumer has a strict `tsconfig.package.json` declaration probe importing all five public NMRC entry points (`skipLibCheck: false`), plus its own strict application `tsconfig.json`. Application `skipLibCheck` is false except in `next15-pages-router-react18`, where Next.js declarations reference React 19-only types; the isolated package probe remains strict. The two Next.js 16 consumers use TypeScript 6.0.3 and ES2024 application libraries; other consumers retain TypeScript 5.9.3.
 
 ## Change only NMRC
 
 ```sh
-npm run update-nmrc -- 3.0.0-beta.11
+npm run update-nmrc -- 3.0.0-rc.1
 npm run versions
 npm run validate
 ```
 
-Use a published, exact version. The command changes each selected consumer's NMRC dependency and lockfile, then installs from that lockfile. It does not intentionally upgrade React, Vite, Next or the other direct dependencies. npm can change transitive dependencies required by the new NMRC version. Roll back with `npm run update-nmrc -- 3.0.0-beta.0`. A failed update is reported and returns nonzero; updates are sequential, not transactional. After a partial failure use `versions` to check which consumers changed, fix the error, and rerun. Always rebuild after an update (`validate` does this).
+The example switches to the published v3 release candidate. Use any compatible, published, exact version (not a dist-tag or version range). The command changes each selected consumer's NMRC dependency and lockfile, then installs from that lockfile. It does not intentionally upgrade React, Vite, Next or the other direct dependencies. npm can change transitive dependencies required by the new NMRC version. Return to the stable version with `npm run update-nmrc -- 3.0.0`. To update only specific consumers, append their names after the version. A failed update is reported and returns nonzero; updates are sequential, not transactional. After a partial failure use `versions` to check which consumers changed, fix the error, and rerun. Always rebuild after an update (`validate` does this).
 
 ## Run selected consumers
 
@@ -96,13 +105,13 @@ Or select a single project for any command: `npm run validate -- next16-app-rout
 | fixtures:sync | Explicitly refresh local fixture copies from fixtures/ |
 | test:node-min | Run the two compiled Node consumers in isolated production-only installs on the active Node version |
 
-`validate` proceeds to the next consumer after a failure and returns a failing exit code if any consumer failed. Reports are written to `reports/validate.json`, with per-project server logs and failure screenshots in `reports/<project>/`. A successful report represents only the projects selected in that invocation; running a subset replaces the summary file. Save a copy when comparing beta releases. If you need the full console log on macOS/Linux, use `npm run validate 2>&1 | tee validate.log` with `set -o pipefail`.
+`validate` proceeds to the next consumer after a failure and returns a failing exit code if any consumer failed. Reports are written to `reports/validate.json`, with per-project server logs and failure screenshots in `reports/<project>/`. A successful report represents only the projects selected in that invocation; running a subset replaces the summary file. Save a local copy if comparing releases. Reports and generated files are not committed. If you need the full console log on macOS/Linux, enable `set -o pipefail` before running `npm run validate 2>&1 | tee validate.log` so validation failures still produce a nonzero exit code.
 
 You can use a web project independently:
 
 ```sh
 cd next15-app-router
-npm install  # or npm ci if its lockfile exists
+npm ci
 npm run typecheck
 npm run build
 npm run start -- --port 3000
@@ -132,29 +141,35 @@ This copies the compiled consumer, manifest and lockfile into a fresh temporary 
 
 The isolated declaration check can be run with `npm run typecheck:package` inside any consumer. If the full Next.js typecheck fails with errors in Next's own declarations, preserve the diagnostic and distinguish it from NMRC's declaration failures. Do not automatically add `skipLibCheck`, `@ts-ignore`, or force peer dependency installation to turn failures green. The strict probe is deliberately separate from the framework's ambient declarations.
 
-## Baseline validation — 3.0.0-beta.0
+## Validation scope
 
-Local results reported on 2026-12-05, before the closure cleanup:
+A complete run includes strict package declaration checks, application typechecks, production builds and runtime tests for all 12 consumers. The 28 runtime checks consist of two Node suites, two Vite CSR checks, two Vite RSC checks, six Next App Router checks and sixteen Next Pages Router checks. These are suite or route-mode checks, not individual assertions.
 
-| Check | Result |
-| --- | --- |
-| Isolated package declarations (`skipLibCheck: false`) | 12/12 PASS |
-| Full application typecheck | 12/12 PASS |
-| Production builds | 12/12 PASS |
-| Runtime/browser projects | 12/12 PASS |
-| Node runtime suites and browser route/mode checks | 28/28 PASS |
-| Isolated production-only installs (`--omit=dev --engine-strict`) and runtime | 2/2 PASS on the active local Node version |
-| Exact Node 22.18.0 and 24.11.0 checks | Not run; explicitly accepted without separate verification |
+The exact Node.js minimum-version checks are separate from the framework matrix. Run them explicitly before reporting support at either exact engine boundary.
 
-The 28 checks comprise two Node suites, two Vite CSR browser checks, two Vite RSC checks, six Next App Router checks, and sixteen Next Pages Router checks. These are suite/route-mode results, not a count of individual assertions. The installed React versions were 18.3.1 and 19.3.1; NMRC was 3.0.0-beta.0 throughout. The exact Node version of the original production-only run was not included in the supplied console log; consult the locally generated report for that value.
+## GitHub Actions
 
-Phase 5H cleanup sets the Next.js 15 tracing root and Next.js 16 Turbopack root to each independent consumer directory. It persists the compiler options Next.js added at build time. No fixtures, assertions, package probes, package manifests, lockfiles or dependency versions are changed by the cleanup patch. The TypeScript 6.0.3 dependency updates for Next.js 16 were already installed locally during Phase 5B.
+The validation workflow checks fixture consistency on pushes to `main` and pull requests. It does not install application dependencies for these lightweight checks.
 
-The cleanup is statically checked, but must be verified locally with `npm run fixtures:check` and `npm run validate` before closing Phase 5. Keep all 13 real lockfiles (root plus 12 consumers) under version control. Retain the minimal `next-env.d.ts` reference stubs for a clean checkout; Next.js can regenerate these files during builds, including references to generated `.next` types. Generated build files and reports are ignored by Git; archive validation reports separately if desired.
+To run the full consumer suite on Linux, open **Actions → Consumer validation → Run workflow**. The manually triggered job uses Node.js 24, installs the locked dependencies and Playwright Chromium with its system dependencies, then runs the same validation command used locally. It does not publish validation reports or packages.
 
-References:
-- https://nextjs.org/docs/app/getting-started/installation
-- https://nextjs.org/blog/next-15
-- https://nextjs.org/support-policy
-- https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-rsc
-- https://github.com/ipikuka/next-mdx-remote-client/tree/v3.0.0-beta.0
+## Contributing
+
+- Keep all consumers independently installable, with exact dependency versions and their own lockfiles.
+- Preserve fixture and assertion parity across compatible renderers. Run `npm run fixtures:check` after changes.
+- Keep the declaration probes strict and investigate framework-specific failures separately from NMRC failures.
+- Retain the tracked `next-env.d.ts` reference stubs; Next.js may regenerate them during builds.
+- Do not commit generated builds, reports, local credentials or dependency directories.
+- Include the selected consumer, Node.js version, installed dependency versions and relevant error output when reporting failures. Reproduce against the pinned dependencies before changing the test matrix.
+
+## References
+
+- [next-mdx-remote-client](https://github.com/ipikuka/next-mdx-remote-client)
+- [Next.js installation](https://nextjs.org/docs/app/getting-started/installation)
+- [Next.js 15](https://nextjs.org/blog/next-15)
+- [Next.js support policy](https://nextjs.org/support-policy)
+- [Vite RSC plugin](https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-rsc)
+
+## License
+
+This repository is licensed under the Mozilla Public License 2.0. See [LICENSE](LICENSE).

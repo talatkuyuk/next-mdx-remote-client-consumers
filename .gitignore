@@ -8,3 +8,11 @@ reports/
 playwright-report/
 test-results/
 .DS_Store
+
+# Local logs, credentials and tooling output
+*.log
+.env
+.env.*
+!.env.example
+.npmrc
+coverage/
